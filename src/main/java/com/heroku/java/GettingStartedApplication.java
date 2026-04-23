@@ -1,6 +1,9 @@
 package com.heroku.java;
 import java.util.UUID;
 
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -54,6 +57,31 @@ public class GettingStartedApplication {
             model.put("records", output);
             return "database";
 
+        } catch (Throwable t) {
+            model.put("message", t.getMessage());
+            return "error";
+        }
+    }
+
+    @GetMapping("/dbinput")
+    @ResponseBody
+    public String dbInput() {
+        return "<h1>Add Custom String to Database</h1>" +
+               "<form method='POST' action='/dbinput'>" +
+               "<input type='text' name='userInput' required placeholder='Enter a custom string...'/>" +
+               "<button type='submit'>Submit to DB</button>" +
+               "</form>";
+    }
+
+    @PostMapping("/dbinput")
+    public String handleDbInput(@RequestParam String userInput, Map<String, Object> model) {
+        try (Connection connection = dataSource.getConnection()) {
+            final var statement = connection.createStatement();
+            // Insert the user's input into the database
+            statement.executeUpdate("INSERT INTO table_timestamp_and_random_string VALUES (now(), '" + userInput + "')");
+            
+            // Redirect back to the database page to see the new entry
+            return "redirect:/database";
         } catch (Throwable t) {
             model.put("message", t.getMessage());
             return "error";
